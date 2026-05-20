@@ -1,22 +1,27 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Forge - AI Financial Intelligence for Indian Founders
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: organisations
+  - name: statements
+  - name: transactions
+  - name: compliance
+  - name: runway
+  - name: chat
+  - name: dashboard
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +29,715 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /organisations:
+    get:
+      operationId: getOrganisation
+      tags: [organisations]
+      summary: Get current organisation
+      responses:
+        "200":
+          description: Organisation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organisation"
+        "404":
+          description: Not found
+    post:
+      operationId: createOrganisation
+      tags: [organisations]
+      summary: Create or update organisation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organisation"
+
+  /statements:
+    get:
+      operationId: listStatements
+      tags: [statements]
+      summary: List all statements
+      responses:
+        "200":
+          description: Statements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Statement"
+    post:
+      operationId: uploadStatement
+      tags: [statements]
+      summary: Upload a bank statement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatementUpload"
+      responses:
+        "201":
+          description: Statement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Statement"
+
+  /statements/{id}:
+    get:
+      operationId: getStatement
+      tags: [statements]
+      summary: Get a statement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Statement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Statement"
+        "404":
+          description: Not found
+
+  /statements/{id}/parse:
+    post:
+      operationId: parseStatement
+      tags: [statements]
+      summary: Trigger parsing of a statement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Parse triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Statement"
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions with filters
+      parameters:
+        - name: statementId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: needsReview
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+
+  /transactions/{id}:
+    patch:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Update a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/bulk-categorise:
+    post:
+      operationId: bulkCategoriseTransactions
+      tags: [transactions]
+      summary: Bulk re-categorise transactions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkCategorise"
+      responses:
+        "200":
+          description: Updated count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkCategoriseResult"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [transactions]
+      summary: List all categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /compliance:
+    get:
+      operationId: listComplianceEvents
+      tags: [compliance]
+      summary: List all compliance events
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceEvent"
+
+  /compliance/{id}:
+    patch:
+      operationId: updateComplianceEvent
+      tags: [compliance]
+      summary: Update compliance event status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplianceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceEvent"
+
+  /runway:
+    get:
+      operationId: getRunway
+      tags: [runway]
+      summary: Get runway calculation
+      responses:
+        "200":
+          description: Runway
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Runway"
+
+  /runway/scenarios:
+    post:
+      operationId: runScenario
+      tags: [runway]
+      summary: Simulate a runway scenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "200":
+          description: Scenario result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPIs
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/cashflow:
+    get:
+      operationId: getCashflowChart
+      tags: [dashboard]
+      summary: Monthly cashflow chart data
+      responses:
+        "200":
+          description: Cashflow data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CashflowMonth"
+
+  /dashboard/spend-breakdown:
+    get:
+      operationId: getSpendBreakdown
+      tags: [dashboard]
+      summary: Spend breakdown by category
+      responses:
+        "200":
+          description: Breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendCategory"
+
+  /chat/messages:
+    get:
+      operationId: listChatMessages
+      tags: [chat]
+      summary: Get chat history
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to Ask Forge AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: AI reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Organisation:
+      type: object
+      required: [id, name, businessType, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        businessType:
+          type: string
+        gstNumber:
+          type: string
+          nullable: true
+        panNumber:
+          type: string
+          nullable: true
+        ownerEmail:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    OrganisationInput:
+      type: object
+      required: [name, businessType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        businessType:
+          type: string
+        gstNumber:
+          type: string
+        panNumber:
+          type: string
+        ownerEmail:
+          type: string
+
+    Statement:
+      type: object
+      required: [id, bankCode, fileName, parseStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        bankCode:
+          type: string
+        fileName:
+          type: string
+        parseStatus:
+          type: string
+        transactionCount:
+          type: integer
+          nullable: true
+        periodStart:
+          type: string
+          nullable: true
+        periodEnd:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    StatementUpload:
+      type: object
+      required: [bankCode, fileName]
+      properties:
+        bankCode:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+          nullable: true
+
+    Transaction:
+      type: object
+      required: [id, transactionDate, rawNarration, amount, type, needsReview, createdAt]
+      properties:
+        id:
+          type: integer
+        statementId:
+          type: integer
+          nullable: true
+        transactionDate:
+          type: string
+        rawNarration:
+          type: string
+        parsedName:
+          type: string
+          nullable: true
+        amount:
+          type: number
+        type:
+          type: string
+        categoryId:
+          type: integer
+          nullable: true
+        categoryName:
+          type: string
+          nullable: true
+        aiConfidence:
+          type: number
+          nullable: true
+        needsReview:
+          type: boolean
+        createdAt:
+          type: string
+
+    TransactionList:
+      type: object
+      required: [transactions, total]
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+
+    TransactionUpdate:
+      type: object
+      properties:
+        categoryId:
+          type: integer
+          nullable: true
+        parsedName:
+          type: string
+          nullable: true
+        needsReview:
+          type: boolean
+
+    BulkCategorise:
+      type: object
+      required: [transactionIds, categoryId]
+      properties:
+        transactionIds:
+          type: array
+          items:
+            type: integer
+        categoryId:
+          type: integer
+
+    BulkCategoriseResult:
+      type: object
+      required: [updatedCount]
+      properties:
+        updatedCount:
+          type: integer
+
+    Category:
+      type: object
+      required: [id, name, type, isCompliance]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        isCompliance:
+          type: boolean
+        color:
+          type: string
+          nullable: true
+
+    ComplianceEvent:
+      type: object
+      required: [id, eventType, dueDate, status]
+      properties:
+        id:
+          type: integer
+        eventType:
+          type: string
+        dueDate:
+          type: string
+        estimatedAmount:
+          type: number
+          nullable: true
+        status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+
+    ComplianceUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        estimatedAmount:
+          type: number
+        notes:
+          type: string
+
+    UpcomingOutflow:
+      type: object
+      required: [label, amount, dueDate]
+      properties:
+        label:
+          type: string
+        amount:
+          type: number
+        dueDate:
+          type: string
+
+    Runway:
+      type: object
+      required: [months, days, currentBalance, monthlyBurn, monthlyRevenue, netBurnRate]
+      properties:
+        months:
+          type: number
+        days:
+          type: number
+        currentBalance:
+          type: number
+        monthlyBurn:
+          type: number
+        monthlyRevenue:
+          type: number
+        netBurnRate:
+          type: number
+        upcomingOutflows:
+          type: array
+          items:
+            $ref: "#/components/schemas/UpcomingOutflow"
+        alertLevel:
+          type: string
+          nullable: true
+
+    ScenarioInput:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+        value:
+          type: number
+        label:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+
+    ScenarioResult:
+      type: object
+      required: [baseMonths, scenarioMonths, impactMonths, monthlyCashChange, description, recommendation]
+      properties:
+        baseMonths:
+          type: number
+        scenarioMonths:
+          type: number
+        impactMonths:
+          type: number
+        monthlyCashChange:
+          type: number
+        description:
+          type: string
+        recommendation:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalBalance, monthlyRevenue, monthlyBurn, runwayMonths, needsReviewCount, statementCount]
+      properties:
+        totalBalance:
+          type: number
+        monthlyRevenue:
+          type: number
+        monthlyBurn:
+          type: number
+        runwayMonths:
+          type: number
+        revenueGrowth:
+          type: number
+          nullable: true
+        burnChange:
+          type: number
+          nullable: true
+        needsReviewCount:
+          type: integer
+        nextComplianceDue:
+          type: string
+          nullable: true
+        nextComplianceAmount:
+          type: number
+          nullable: true
+        nextComplianceType:
+          type: string
+          nullable: true
+        statementCount:
+          type: integer
+
+    CashflowMonth:
+      type: object
+      required: [month, inflow, outflow, net]
+      properties:
+        month:
+          type: string
+        inflow:
+          type: number
+        outflow:
+          type: number
+        net:
+          type: number
+
+    SpendCategory:
+      type: object
+      required: [category, amount, percentage]
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        percentage:
+          type: number
+        color:
+          type: string
+          nullable: true
+
+    ChatMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        citations:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    ChatInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
