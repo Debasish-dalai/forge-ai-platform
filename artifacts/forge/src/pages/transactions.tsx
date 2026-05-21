@@ -29,7 +29,7 @@ export default function TransactionsPage() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked && transactionsData) {
-      setSelectedIds(new Set(transactionsData.transactions.map(t => t.id)));
+      setSelectedIds(new Set((transactionsData?.transactions || []).map(t => t.id)));
     } else {
       setSelectedIds(new Set());
     }
@@ -136,7 +136,7 @@ export default function TransactionsPage() {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-12 text-center">
                   <Checkbox 
-                    checked={transactionsData?.transactions.length > 0 && selectedIds.size === transactionsData.transactions.length}
+                    checked={transactionsData?.transactions.length > 0 && selectedIds.size === (transactionsData?.transactions?.length || 0)}
                     onCheckedChange={handleSelectAll}
                   />
                 </TableHead>

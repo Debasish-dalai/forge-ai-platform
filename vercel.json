@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "artifacts/api-server/**/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "artifacts/forge/**/*",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "artifacts/forge/dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "artifacts/api-server/index.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "artifacts/forge/index.html"
+    }
+  ]
+}
